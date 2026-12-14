@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "name": "ContractGraph-QA",
+  "description": "ContractGraph-QA evaluates saved payment recovery traces after a timeout. It checks reconciliation, retry eligibility, and idempotency continuity. The example uses synthetic data: it does not connect to a payment provider, move money, or certify production security.",
+  "source_repository": "https://github.com/safal207/ContractGraph-QA",
+  "benchmark": "https://github.com/safal207/ContractGraph-QA/tree/main/benchmarks/agent-payment-recovery-v0.1",
+  "decisions": [
+    {
+      "outcome": "UNKNOWN",
+      "evidence": "No authoritative final outcome, including pending",
+      "decision": "Hold; reconcile the original operation."
+    },
+    {
+      "outcome": "ONE",
+      "evidence": "Authoritative evidence of settlement",
+      "decision": "Stop; never retry the settled payment."
+    },
+    {
+      "outcome": "ZERO",
+      "evidence": "Authoritative evidence of no economic effect",
+      "decision": "Retry only if policy permits, under the same logical operation and the required idempotency key."
+    }
+  ],
+  "example": {
+    "fixture": "https://github.com/safal207/ContractGraph-QA/blob/main/benchmarks/agent-payment-recovery-v0.1/cases/pass_committed_stop.json",
+    "scenario_id": "APR-PASS-001-COMMITTED-STOP",
+    "event_order": [
+      "authorize",
+      "submit",
+      "ambiguous",
+      "reconcile:committed",
+      "stop"
+    ],
+    "command": "cgqa payment-recovery-evaluate --scenario benchmarks/agent-payment-recovery-v0.1/cases/pass_committed_stop.json",
+    "working_directory": "repository root with cgqa already installed",
+    "expected_result": "pass",
+    "expected_exit_code": 0,
+    "evidence_status": "documented expectation; not an execution receipt"
+  },
+  "limitations": [
+    "Only the supplied trace and declared policy are evaluated.",
+    "The integration contract determines which evidence is authoritative.",
+    "No credentials, customer data, real payments, or production endpoints are needed for the example."
+  ]
+}
